@@ -1,4 +1,10 @@
 # ==================================================
+# ================ Third-Party Taps ================
+# ==================================================
+
+tap "jandedobbeleer/oh-my-posh"
+
+# ==================================================
 # =========== Development Environment ==============
 # ==================================================
 
@@ -14,11 +20,20 @@ brew "gh"
 brew "tree"
 
 # ==================================================
-# =================== Node.js ======================
+# ============ Languages & Build Tools =============
 # ==================================================
 
 # Node.js version manager
 brew "nvm"
+
+# Go programming language
+brew "go"
+
+# Java-based project build and dependency management tool
+brew "maven"
+
+# Python 3.12 runtime
+brew "python@3.12"
 
 # ==================================================
 # ================== Databases =====================
@@ -47,7 +62,7 @@ brew "fzf"
 brew "neovim"
 
 # Prompt theme engine for any shell
-brew "oh-my-posh"
+brew "jandedobbeleer/oh-my-posh/oh-my-posh"
 
 # Extremely fast text search across files
 # Used internally by VS Code
@@ -63,8 +78,9 @@ brew "zoxide"
 # ==================== Fonts =======================
 # ==================================================
 
-# Nerd Fonts required for Oh My Posh icons and glyphs
+# Nerd Fonts required for iTerm2 and Oh My Posh icons and glyphs
 cask "font-caskaydia-cove-nerd-font"
+cask "font-fira-code-nerd-font"
 cask "font-jetbrains-mono-nerd-font"
 
 # ==================================================
