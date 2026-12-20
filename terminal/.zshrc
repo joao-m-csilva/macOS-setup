@@ -41,7 +41,11 @@ fi
 
 [[ -f "$HOME/.config/terminal/exports.sh" ]] && source "$HOME/.config/terminal/exports.sh"
 
+[[ -f "$HOME/.config/terminal/exports.private.sh" ]] && source "$HOME/.config/terminal/exports.private.sh"
+
 [[ -f "$HOME/.config/terminal/aliases.sh" ]] && source "$HOME/.config/terminal/aliases.sh"
+
+[[ -f "$HOME/.config/terminal/aliases.private.sh" ]] && source "$HOME/.config/terminal/aliases.private.sh"
 
 
 # ==========================
