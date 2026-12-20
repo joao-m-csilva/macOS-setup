@@ -27,6 +27,11 @@ EOF
         echo "Rider already installed."
         rider -v
     fi
+
+    if command -v dotnet &> /dev/null && ! command -v dotnet-ef &> /dev/null
+    then
+        dotnet_ef_install
+    fi
         
 }
 
@@ -37,6 +42,10 @@ dotnet_install() {
 
 rider_install() {
     brew install --cask rider
+}
+
+dotnet_ef_install() {
+    dotnet tool install --global dotnet-ef
 }
 
 if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then

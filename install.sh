@@ -64,6 +64,10 @@ EOF
                 echo "$MSG_FINISHED_TERMINAL"
 
                 echo ""
+                echo "$MSG_SETTING_ITERM2"
+                "$ROOT/scripts/setup-iterm2.sh"
+
+                echo ""
                 echo "$MSG_SETTING_GIT"
                 "$ROOT/scripts/setup-git.sh"
                 
@@ -130,6 +134,26 @@ EOF
         break
     done
 
+    echo "$MSG_MACOS_DEFAULTS_PROMPT"
+    read -r USER_ANSWER
+
+    while true
+    do
+        if [[ "$USER_ANSWER" != "y" && "$USER_ANSWER" != "n" ]]
+        then
+            echo "$MSG_ONLY_YN"
+            read -r USER_ANSWER
+        elif [[ "$USER_ANSWER" == "y" ]]
+        then
+            echo "$MSG_SETTING_MACOS"
+            "$ROOT/scripts/setup-macos.sh"
+            break
+        elif [[ "$USER_ANSWER" == "n" ]]
+        then
+            break
+        fi
+    done
+
     echo "$MSG_SSH_PROMPT"
     read -r USER_ANSWER
 
@@ -152,6 +176,26 @@ EOF
                 echo "$MSG_SSH_LATER_CMD"
                 echo "$MSG_FINISHING"
                 break
+        fi
+    done
+
+    echo "$MSG_PRIVATE_PROMPT"
+    read -r USER_ANSWER
+
+    while true
+    do
+        if [[ "$USER_ANSWER" != "y" && "$USER_ANSWER" != "n" ]]
+        then
+            echo "$MSG_ONLY_YN"
+            read -r USER_ANSWER
+        elif [[ "$USER_ANSWER" == "y" ]]
+        then
+            "$ROOT/scripts/setup-private.sh"
+            break
+        elif [[ "$USER_ANSWER" == "n" ]]
+        then
+            echo "$MSG_PRIVATE_LATER"
+            break
         fi
     done
 
