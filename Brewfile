@@ -29,11 +29,14 @@ brew "nvm"
 # Go programming language
 brew "go"
 
-# Java-based project build and dependency management tool
+# Java-based project build and dependency management tools
 brew "maven"
+brew "gradle"
 
-# Python 3.12 runtime
+# Python 3.12 runtime, package/project manager, and linter/formatter
 brew "python@3.12"
+brew "uv"
+brew "ruff"
 
 # ==================================================
 # ================== Databases =====================
