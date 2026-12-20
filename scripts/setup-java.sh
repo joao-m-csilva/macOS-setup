@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
 
+ROOT="${ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+BOTH_OPTION="${BOTH_OPTION:-0}"
+
 main() {
 
     cat << "EOF"
@@ -12,79 +15,64 @@ main() {
 
 EOF
 
-    if ! /usr/libexec/java_home -V &> /dev/null
+    if ! has_installed_jdk
     then
-        echo "There's no jdk version installed."
+        echo "No JDK version detected."
         java_install
     else
-        echo "There are already installed jdk versions."
-        echo "Installed JDKs:"
-        /usr/libexec/java_home -V
-        if [[ "$BOTH_OPTION" == 1 ]]
-        then
-            dotnet_install_sequence
-        fi       
+        echo "JDK is already installed."
+        if /usr/libexec/java_home -V &> /dev/null; then
+            echo "System JDKs:"
+            /usr/libexec/java_home -V
+        fi
+        if [[ -d "$HOME/.sdkman/candidates/java/current" ]]; then
+            echo "SDKMAN! active JDK:"
+            ls -l "$HOME/.sdkman/candidates/java/current"
+        fi
     fi
+
+    if [[ "$BOTH_OPTION" == "1" ]]
+    then
+        dotnet_install_sequence
+    fi
+}
+
+has_installed_jdk() {
+    /usr/libexec/java_home -V &> /dev/null || [[ -d "$HOME/.sdkman/candidates/java/current" ]]
 }
 
 java_install() {
     while true
-    do  
-        echo "JDK 8 (zulu@08) will be set up as default version."
-        echo "IntelliJ IDEA will be also installed."
-        echo "Would you like to proceed? y/n"
-        read -r USER_ANSWER
+    do
+        echo "Select your Java setup option:"
+        echo "1. SDKMAN! + Latest LTS JDK + IntelliJ IDEA (Recommended)"
+        echo "2. Legacy JDK 8 (zulu@8) + IntelliJ IDEA"
+        echo "3. Skip Java installation"
+        read -r USER_OPTION
 
-        if [[ "$USER_ANSWER" != "y" && "$USER_ANSWER" != "n" ]]
-        then 
-            echo "Type only y or n:"
-        elif [[ "$USER_ANSWER" == "y" && "$BOTH_OPTION" != 1 ]]
-        then
-            echo "Setting up Java Environment..."
-            brew install --cask zulu@8
-            brew install --cask intellij-idea
-            break
-        elif [[ "$USER_ANSWER" == "y" && "$BOTH_OPTION" == 1 ]]
-        then
-            echo "Setting up Java and .NET environment"
-            brew install --cask zulu@8 
-            brew install --cask intellij-idea
-            dotnet_install_sequence
-            break
-        elif [[ "$USER_ANSWER" == "n" ]]
-        then
-            echo "Would you like to install SDKMAN! to manage jdk versions? y/n"
-            echo "PS: IntelliJ IDEA will not be installed."
-            read -r USER_ANSWER
-
-            while true
-            do
-                if [[ "$USER_ANSWER" != "y" && "$USER_ANSWER" != "n" ]]
-                then
-                    echo "Type only y or n:"
-                    read -r USER_ANSWER
-                elif [[ "$USER_ANSWER" == "y" && "$BOTH_OPTION" == 1 ]]
-                then
-                    bash_install
-                    sdkman_install
-                    dotnet_install_sequence
-                    break
-                elif [[ "$USER_ANSWER" == "y" && "$BOTH_OPTION" != 1 ]]
-                then
-                    bash_install
-                    sdkman_install
-                    break
-                elif [[ "$USER_ANSWER" == "n" && "$BOTH_OPTION" == 1 ]]
-                then
-                    dotnet_install_sequence
-                    break
-                elif [[ "$USER_ANSWER" == "n" && "$BOTH_OPTION" != 1 ]]
-                then
-                    break
-                fi
-            done
-            break
-        fi
+        case "$USER_OPTION" in
+            1)
+                echo "Setting up SDKMAN!, latest LTS JDK, and IntelliJ IDEA..."
+                bash_install
+                sdkman_install
+                sdkman_install_java_lts
+                intellij_install
+                break
+                ;;
+            2)
+                echo "Setting up Legacy JDK 8 (zulu@8) and IntelliJ IDEA..."
+                zulu8_install
+                intellij_install
+                break
+                ;;
+            3)
+                echo "Skipping Java installation."
+                break
+                ;;
+            *)
+                echo "Type only 1, 2, or 3:"
+                ;;
+        esac
     done
 }
 
@@ -102,7 +90,38 @@ sdkman_install() {
     fi
 }
 
+sdkman_install_java_lts() {
+    if [[ -s "$HOME/.sdkman/bin/sdkman-init.sh" ]]
+    then
+        # SDKMAN! requires sourcing inside a non-strict shell context
+        # shellcheck disable=SC1091
+        source "$HOME/.sdkman/bin/sdkman-init.sh"
+        if [[ -n "${JAVA_SDKMAN_VERSION:-}" ]]
+        then
+            sdk install java "$JAVA_SDKMAN_VERSION"
+        else
+            sdk install java
+        fi
+    fi
+}
+
+zulu8_install() {
+    brew install --cask zulu@8
+}
+
+intellij_install() {
+    if [[ ! -d "/Applications/IntelliJ IDEA.app" ]]
+    then
+        brew install --cask intellij-idea
+    else
+        echo "IntelliJ IDEA already installed."
+    fi
+}
+
 dotnet_install_sequence() {
     "$ROOT/scripts/setup-dotnet.sh"
 }
-main
+
+if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
+    main "$@"
+fi
