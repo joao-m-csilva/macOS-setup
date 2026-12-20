@@ -11,7 +11,7 @@ Language: **English (en-US)** | [Português (pt-BR)](#pt-br)
 ## 2. Tech Stack and Architecture
 
 - **Runtime:** Bash (`#!/usr/bin/env bash`) and Zsh (target user shell)
-- **Package Management:** Homebrew (`Brewfile`), NVM (Node.js), SDKMAN! (Java)
+- **Package Management:** Homebrew (`Brewfile`), NVM (Node.js), SDKMAN! (Java), `uv` (Python)
 - **Terminal and Prompt:** iTerm2 (synced XML plist), Oh My Zsh, Oh My Posh (`tokyonight_storm`), `fzf`, `zoxide`
 - **Testing:** Native Bash unit test runner (`tests/run_tests.sh`) with isolated temporary `HOME` environments and mocked system binaries
 
@@ -37,7 +37,7 @@ macOS-setup
 │   ├── setup-git.sh                # Configures ~/.gitconfig and ~/.gitignore_global
 │   ├── setup-homebrew.sh           # Installs Homebrew, persists brew shellenv in ~/.zprofile, runs Brewfile
 │   ├── setup-iterm2.sh             # Points iTerm2 custom preferences folder to terminal/iterm2
-│   ├── setup-java.sh               # Installs Zulu JDK 8 + IntelliJ IDEA or SDKMAN!
+│   ├── setup-java.sh               # Installs SDKMAN! + LTS JDK (or Zulu JDK 8) and IntelliJ IDEA
 │   ├── setup-macos.sh              # Applies macOS keyboard, Dock, trackpad, and Finder defaults
 │   ├── setup-node.sh               # Installs NVM, latest Node.js LTS, and global npm
 │   ├── setup-private.sh            # Clones/updates a private overlay repository and runs its apply.sh
@@ -66,6 +66,7 @@ macOS-setup
     ├── test_setup_git.sh           # Unit tests for setup-git.sh
     ├── test_setup_homebrew.sh      # Unit tests for setup-homebrew.sh
     ├── test_setup_iterm2.sh        # Unit tests for setup-iterm2.sh
+    ├── test_setup_java.sh          # Unit tests for setup-java.sh
     ├── test_setup_macos.sh         # Unit tests for setup-macos.sh
     ├── test_setup_private.sh       # Unit tests for setup-private.sh
     ├── test_setup_ssh.sh           # Unit tests for setup-ssh.sh
@@ -88,6 +89,7 @@ macOS-setup
 | `SETUP_LANG` | No | `en-US` | Installer display language (`en-US` or `pt-BR`) |
 | `BOTH_OPTION` | No | `0` | Internal flag (`1` when installing both Java and .NET stacks) |
 | `USER_EMAIL` | No | Prompted interactively | Email address associated with the generated ED25519 SSH key |
+| `JAVA_SDKMAN_VERSION` | No | SDKMAN! default LTS | Optional specific SDKMAN! Java identifier to install in `setup-java.sh` |
 | `PRIVATE_SETUP_REPO` | No | Prompted interactively | SSH URL of an optional private overlay repository containing `apply.sh` |
 | `PRIVATE_SETUP_DIR` | No | `$HOME/Developer/macOS-setup-private` | Local clone destination for the private overlay repository |
 | `PROJECTS_DIR` | No | `$HOME/Developer` | Target workspace directory scanned by `scripts/pre-format-audit.sh` |
@@ -194,7 +196,7 @@ Idioma: [English (en-US)](#en-us) | **Português (pt-BR)**
 ## 2. Stack Tecnológica e Arquitetura
 
 - **Runtime:** Bash (`#!/usr/bin/env bash`) e Zsh (shell alvo do usuário)
-- **Gerenciamento de Pacotes:** Homebrew (`Brewfile`), NVM (Node.js), SDKMAN! (Java)
+- **Gerenciamento de Pacotes:** Homebrew (`Brewfile`), NVM (Node.js), SDKMAN! (Java), `uv` (Python)
 - **Terminal e Prompt:** iTerm2 (plist XML sincronizado), Oh My Zsh, Oh My Posh (`tokyonight_storm`), `fzf`, `zoxide`
 - **Testes:** Executor nativo de testes unitários em Bash (`tests/run_tests.sh`) com ambientes `HOME` temporários isolados e binários de sistema simulados
 
@@ -220,7 +222,7 @@ macOS-setup
 │   ├── setup-git.sh                # Configura ~/.gitconfig e ~/.gitignore_global
 │   ├── setup-homebrew.sh           # Instala o Homebrew, persiste brew shellenv em ~/.zprofile e executa Brewfile
 │   ├── setup-iterm2.sh             # Aponta a pasta de preferências do iTerm2 para terminal/iterm2
-│   ├── setup-java.sh               # Instala Zulu JDK 8 + IntelliJ IDEA ou SDKMAN!
+│   ├── setup-java.sh               # Instala SDKMAN! + JDK LTS (ou Zulu JDK 8) e IntelliJ IDEA
 │   ├── setup-macos.sh              # Aplica preferências de teclado, Dock, trackpad e Finder do macOS
 │   ├── setup-node.sh               # Instala NVM, Node.js LTS mais recente e npm global
 │   ├── setup-private.sh            # Clona/atualiza repositório privado de overlay e executa apply.sh
@@ -249,6 +251,7 @@ macOS-setup
     ├── test_setup_git.sh           # Testes unitários para setup-git.sh
     ├── test_setup_homebrew.sh      # Testes unitários para setup-homebrew.sh
     ├── test_setup_iterm2.sh        # Testes unitários para setup-iterm2.sh
+    ├── test_setup_java.sh          # Testes unitários para setup-java.sh
     ├── test_setup_macos.sh         # Testes unitários para setup-macos.sh
     ├── test_setup_private.sh       # Testes unitários para setup-private.sh
     ├── test_setup_ssh.sh           # Testes unitários para setup-ssh.sh
@@ -271,6 +274,7 @@ macOS-setup
 | `SETUP_LANG` | Não | `en-US` | Idioma de exibição do instalador (`en-US` ou `pt-BR`) |
 | `BOTH_OPTION` | Não | `0` | Flag interna (`1` ao instalar ambos os ambientes Java e .NET) |
 | `USER_EMAIL` | Não | Solicitado via prompt | Endereço de e-mail vinculado à chave SSH ED25519 gerada |
+| `JAVA_SDKMAN_VERSION` | Não | LTS padrão do SDKMAN! | Identificador específico de JDK no SDKMAN! para o `setup-java.sh` |
 | `PRIVATE_SETUP_REPO` | Não | Solicitado via prompt | URL SSH de um repositório privado opcional contendo `apply.sh` |
 | `PRIVATE_SETUP_DIR` | Não | `$HOME/Developer/macOS-setup-private` | Diretório local de clone do repositório privado de overlay |
 | `PROJECTS_DIR` | Não | `$HOME/Developer` | Diretório de projetos analisado por `scripts/pre-format-audit.sh` |
