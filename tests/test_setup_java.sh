@@ -74,12 +74,30 @@ test_both_option_invokes_dotnet_sequence() {
     echo "PASS: BOTH_OPTION=1 chains into dotnet_install_sequence"
 }
 
+test_existing_jdk_still_installs_intellij() {
+    local intellij_called=0
+
+    source "$TARGET_SCRIPT"
+    BOTH_OPTION=0
+    has_installed_jdk() { return 0; }
+    intellij_install() { intellij_called=1; }
+
+    main > /dev/null 2>&1
+
+    if [[ "$intellij_called" -ne 1 ]]; then
+        echo "FAIL: existing JDK branch did not invoke intellij_install"
+        exit 1
+    fi
+    echo "PASS: existing JDK branch still invokes intellij_install"
+}
+
 main_test() {
     echo "Running tests for setup-java.sh..."
     test_syntax
     test_option_1_installs_sdkman_lts_and_intellij
     test_option_2_installs_zulu8_and_intellij
     test_both_option_invokes_dotnet_sequence
+    test_existing_jdk_still_installs_intellij
     echo "All tests passed for setup-java.sh!"
 }
 
