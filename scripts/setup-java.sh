@@ -29,6 +29,7 @@ EOF
             echo "SDKMAN! active JDK:"
             ls -l "$HOME/.sdkman/candidates/java/current"
         fi
+        intellij_install
     fi
 
     if [[ "$BOTH_OPTION" == "1" ]]
